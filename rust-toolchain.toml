@@ -1,0 +1,15 @@
+# Espressif Rust toolchain (installed via `espup`).
+# After running `espup install`, source the generated export file:
+#   . $HOME/export-esp.sh
+#
+# The exact channel/name is managed by espup; this file documents the
+# expected toolchain for the project. Adjust if espup uses a different name.
+[toolchain]
+channel = "esp"
+components = ["rust-src"]
+# Targets are selected per-build (see .cargo/config.toml). Common options:
+#   xtensa-esp32-none-elf      (ESP32 / LX6, dual-core)
+#   xtensa-esp32s2-none-elf    (ESP32-S2 / LX7, single-core)
+#   xtensa-esp32s3-none-elf    (ESP32-S3 / LX7, dual-core)
+#   riscv32imc-unknown-none-elf (ESP32-C3)
+#   riscv32imac-unknown-none-elf (ESP32-C6)

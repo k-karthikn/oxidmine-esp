@@ -1,0 +1,43 @@
+[package]
+name = "oxidmine-esp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A bare-metal, no_std Minecraft server for ESP32, written in Rust."
+license = "MIT"
+repository = "https://github.com/k-karthikn/oxidmine-esp"
+readme = "README.md"
+keywords = ["minecraft", "esp32", "embedded", "no_std", "bare-metal"]
+categories = ["embedded", "no-std", "games"]
+
+# NOTE: Dependencies are intentionally minimal/placeholders.
+# Pin exact versions once the target board variant is confirmed and the
+# esp-hal/embassy ecosystem versions are aligned for that chip.
+[dependencies]
+# --- HAL / runtime (pick the chip-specific esp-hal feature) ---
+# esp-hal      = { version = "", features = ["esp32"] }   # or esp32s2 / esp32s3
+# esp-backtrace = { version = "", features = ["esp32", "panic-handler", "println"] }
+# esp-println  = { version = "", features = ["esp32", "log"] }
+
+# --- Async / networking ---
+# embassy-executor = { version = "" }
+# embassy-time     = { version = "" }
+# embassy-net      = { version = "", features = ["tcp", "dhcpv4", "medium-ethernet"] }
+# esp-wifi         = { version = "", features = ["esp32", "wifi", "embassy-net"] }
+
+# --- no_std utilities ---
+# heapless = { version = "", default-features = false }
+# log      = { version = "", default-features = false }
+
+[profile.dev]
+# Embedded dev builds need some optimization for size/speed.
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug = 2
+debug-assertions = false
+incremental = false
+lto = "fat"
+opt-level = "s"
+overflow-checks = false

@@ -1,0 +1,32 @@
+name: ci
+
+# Placeholder CI. Real builds require the Espressif Xtensa toolchain (espup)
+# and a confirmed target chip. Enable/adjust once the project compiles.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust toolchain (host)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+        # Allow failure until code exists / toolchain is wired.
+        continue-on-error: true
+
+      # NOTE: `cargo check` for xtensa targets needs espup-installed toolchain.
+      # Uncomment and adapt once the board/target is confirmed.
+      # - name: Install espup
+      #   run: |
+      #     cargo install espup --locked
+      #     espup install
+      #     . $HOME/export-esp.sh
+      #     cargo check --release

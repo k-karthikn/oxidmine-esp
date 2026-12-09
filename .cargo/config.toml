@@ -1,0 +1,23 @@
+# Default target is ESP32 (original Xtensa LX6). Change when the exact
+# board variant is confirmed (see docs/hardware.md).
+[build]
+target = "xtensa-esp32-none-elf"
+
+[target.xtensa-esp32-none-elf]
+runner = "espflash flash --monitor"
+rustflags = ["-C", "link-arg=-nostartfiles"]
+
+[target.xtensa-esp32s2-none-elf]
+runner = "espflash flash --monitor"
+rustflags = ["-C", "link-arg=-nostartfiles"]
+
+[target.xtensa-esp32s3-none-elf]
+runner = "espflash flash --monitor"
+rustflags = ["-C", "link-arg=-nostartfiles"]
+
+[unstable]
+build-std = ["core", "alloc"]
+
+[env]
+# Keep logs quiet by default; override per-run (e.g. ESP_LOG=info).
+ESP_LOG = "info"
