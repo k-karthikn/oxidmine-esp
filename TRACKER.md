@@ -28,6 +28,7 @@ Compact project status. Update this file after each meaningful change.
 - Core = hand-written protocol/runtime; profile data = generated.
 - `mc_26_3/` JSON reports are source-of-truth inputs, not ESP32 runtime files.
 - TOML profile is enough as the initial selection/contract format.
+- Using Horizon (offline forked) compatibility target: no Mojang/MSA auth, no online-mode session/encryption; keep login minimal.
 
 ## Notes
 - Keep entries short. Move old detail into docs/commits when needed.
