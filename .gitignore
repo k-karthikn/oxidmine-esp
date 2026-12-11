@@ -21,3 +21,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Local Minecraft generated reports (large, host-side source data)
+/mc_26_3/

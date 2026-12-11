@@ -1,0 +1,41 @@
+# MVP profile for oxidmine-esp (host-side generator input).
+# Selects the smallest playable target; generator resolves minimal IDs/registries.
+
+[meta]
+name = "overworld_mvp"
+mc_version = "26.3"
+protocol_version = 777
+world_version = 5023
+
+[network]
+max_players = 1
+view_distance = 2
+motd = "oxidmine-esp"
+
+[world]
+dimension = "minecraft:overworld"
+biome = "minecraft:plains"
+generator = "flat"
+spawn = { x = 0, y = 80, z = 0 }
+
+[features]
+status = true
+login = true
+keep_alive = true
+chunks = true
+movement = true
+mobs = false
+
+[content]
+# Starter allowlist; Python generator will derive required IDs/block states/registries.
+blocks = [
+  "minecraft:air",
+  "minecraft:bedrock",
+  "minecraft:dirt",
+  "minecraft:grass_block",
+]
+entities = []
+
+[source]
+# Local MC 26.3 generated reports (source of truth for codegen).
+reports_dir = "mc_26_3/generated/reports"

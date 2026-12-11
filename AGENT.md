@@ -56,3 +56,9 @@ Notes:
 - Prefer host-side tests for pure logic (protocol encoding/decoding, PRNG, chunk math) under `tests/`.
 - Update docs when hardware/protocol/tooling decisions change.
 - This repo is early-stage; avoid adding heavy dependencies or speculative modules without a clear need.
+
+## Tracker & commits (required)
+
+- Keep `TRACKER.md` updated after each meaningful change (what changed, what's next, decisions). Keep it compact.
+- Before ending a work session with file changes, make a git commit with a clear message.
+- After committing, update `TRACKER.md` if the status/next steps changed, then commit that tracker update too (or include it in the same commit).
