@@ -2,7 +2,7 @@
 
 ## Constraints
 
-- ESP32-class MCU: ~320-520 KB SRAM, ~4 MB flash (exact chip TBD).
+- ESP32-D0WD-V3 (confirmed): Xtensa LX6 dual-core + LP core, 240 MHz, 4 MB flash.
 - Bare metal Rust: `no_std`, no FreeRTOS.
 - Stack: `esp-hal` + `embassy` (async executor) + `embassy-net` (Wi-Fi + TCP).
 
@@ -21,8 +21,8 @@
 
 ## Open decisions (confirm before implementing)
 
-- Exact ESP32 variant (ESP32 / S2 / S3 / C3?) -> affects target, HAL crate, RAM budget.
-- Minecraft Java protocol version to target.
+- Minecraft Java protocol version to target (local 26.3 reference: protocol 777, world 5023; see `docs/finds.md`).
 - Single-player-only vs. a tiny max player count.
 - World generation: flat / superflat-like vs. minimal noise terrain.
 - Authentication: offline-mode only (expected for MCU).
+- Exact Wi-Fi/networking stack configuration and memory budget once dependencies are pinned.

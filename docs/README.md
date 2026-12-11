@@ -1,6 +1,7 @@
 # Docs
 
-- [`hardware.md`](hardware.md) — target board notes and how to confirm the exact ESP32 variant.
+- [`hardware.md`](hardware.md) — confirmed board details (ESP32-D0WD-V3) and target/tooling notes.
 - [`design.md`](design.md) — constraints and high-level design decisions.
+- [`finds.md`](finds.md) — local Minecraft 26.3 reference (protocol/version/report paths).
 
 Add protocol notes, memory budget measurements, and bring-up logs here as the project evolves.

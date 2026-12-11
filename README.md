@@ -11,9 +11,11 @@ directly on an ESP32 microcontroller using bare-metal Rust (`no_std`).
 
 ## Target hardware
 
-- **Chip (tentative):** ESP32 (Xtensa LX6, dual-core, ~320–520 KB SRAM, 4 MB Flash)
-- Exact variant is **not confirmed yet** — see [`docs/hardware.md`](docs/hardware.md).
-- Default build target is set to `xtensa-esp32-none-elf`; switch when confirmed.
+- **Chip (confirmed):** ESP32-D0WD-V3 (rev v3.1), Xtensa LX6 dual-core + LP core, 240 MHz
+- **Flash:** 4 MB
+- **USB-UART:** Silicon Labs CP210x (`10c4:ea60`, usually `/dev/ttyUSB0`)
+- **Build target:** `xtensa-esp32-none-elf` (default, configured)
+- Details: [`docs/hardware.md`](docs/hardware.md)
 
 ## Constraints & design
 
@@ -24,18 +26,21 @@ directly on an ESP32 microcontroller using bare-metal Rust (`no_std`).
 - Minimal scope: handshake, status ping (MOTD), login, play keep-alives,
   player position updates, small render distance (2–3 chunks). No mobs/redstone.
 
+See [`docs/design.md`](docs/design.md) and [`docs/finds.md`](docs/finds.md).
+
 ## Project layout
 
 ```
 .
 ├── .cargo/config.toml      # target + runner (espflash) config
 ├── .github/workflows/      # CI (placeholder)
-├── docs/                   # hardware notes, design notes
+├── docs/                   # hardware/design/protocol reference notes
 ├── scripts/                # helper scripts (setup, flash, etc.)
 ├── src/                    # firmware source (to be implemented)
 ├── tests/                  # host-side tests (where possible)
 ├── .env.example            # Wi-Fi / server config template
 ├── .gitignore
+├── AGENTS.md               # agent/contributor instructions
 ├── Cargo.toml
 ├── rust-toolchain.toml
 └── README.md
@@ -57,7 +62,9 @@ espup install
 . $HOME/export-esp.sh
 ```
 
+- Fish shell: you can source `~/.config/fish/conf.d/espup.fish` (if configured) instead of the bash export.
 - `espflash` is configured as the cargo runner (see `.cargo/config.toml`).
+- For serial flashing as a normal user, ensure your user is in the `uucp` group (then re-login): `sudo usermod -aG uucp $USER`.
 
 ## Build / flash (once implemented)
 
