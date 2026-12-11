@@ -40,7 +40,7 @@ See [`docs/design.md`](docs/design.md) and [`docs/finds.md`](docs/finds.md).
 ├── tests/                  # host-side tests (where possible)
 ├── .env.example            # Wi-Fi / server config template
 ├── .gitignore
-├── AGENTS.md               # agent/contributor instructions
+├── AGENT.md                # agent/contributor instructions
 ├── Cargo.toml
 ├── rust-toolchain.toml
 └── README.md

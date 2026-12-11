@@ -1,4 +1,4 @@
-# AGENTS.md — oxidmine-esp
+# AGENT.md — oxidmine-esp
 
 ## Project
 
