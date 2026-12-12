@@ -32,6 +32,23 @@ pub fn write_varint(value: i32, buf: &mut [u8]) -> Option<usize> {
     None
 }
 
+/// Reads a framed uncompressed packet: [VarInt len][VarInt id][payload].
+/// Returns (packet_id, payload, total_bytes_consumed).
+pub fn read_packet(buf: &[u8]) -> Option<(i32, &[u8], usize)> {
+    let (len, len_len) = read_varint(buf)?;
+    if len < 0 {
+        return None;
+    }
+    let len = len as usize;
+    let total = len_len.checked_add(len)?;
+    if buf.len() < total {
+        return None;
+    }
+    let body = &buf[len_len..total];
+    let (id, id_len) = read_varint(body)?;
+    Some((id, &body[id_len..], total))
+}
+
 pub fn build_packet(packet_id: i32, payload: &[u8], out: &mut [u8]) -> Option<usize> {
     let mut id_buf = [0u8; 5];
     let id_len = write_varint(packet_id, &mut id_buf)?;
@@ -55,4 +72,29 @@ pub fn build_packet(packet_id: i32, payload: &[u8], out: &mut [u8]) -> Option<us
     pos += id_len;
     out[pos..pos + payload.len()].copy_from_slice(payload);
     Some(pos + payload.len())
+}
+
+pub fn write_mc_string(value: &str, out: &mut [u8]) -> Option<usize> {
+    let bytes = value.as_bytes();
+    let len_len = write_varint(bytes.len() as i32, out)?;
+    let total = len_len.checked_add(bytes.len())?;
+    if out.len() < total {
+        return None;
+    }
+    out[len_len..total].copy_from_slice(bytes);
+    Some(total)
+}
+
+pub fn read_mc_string(buf: &[u8]) -> Option<(&str, usize)> {
+    let (len, len_len) = read_varint(buf)?;
+    if len < 0 {
+        return None;
+    }
+    let len = len as usize;
+    let total = len_len.checked_add(len)?;
+    if buf.len() < total {
+        return None;
+    }
+    let s = core::str::from_utf8(&buf[len_len..total]).ok()?;
+    Some((s, total))
 }
