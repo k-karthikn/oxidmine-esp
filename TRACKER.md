@@ -14,7 +14,7 @@ Compact project status. Update this file after each meaningful change.
 - [x] Docs added/updated (`README.md`, `docs/hardware.md`, `docs/design.md`, `docs/finds.md`, `AGENT.md`)
 - [x] MC 26.3 reports available locally in `mc_26_3/generated/reports/` (gitignored)
 - [x] MVP profile TOML created (`profiles/overworld_mvp.toml`)
-- [x] Generator created (`tools/gen_profile.py`) and generated `src/generated/{mod,profile,blocks,packets}.rs`
+- [x] Generator created (`tools/gen_profile.py`) and generated minimal `src/generated/{mod,profile,blocks,packets}.rs` (numeric IDs/consts only)
 
 ## Next
 - [ ] Expand generator: resolve more profile fields (biome/dimension/entities/feature-driven packet set)
@@ -29,6 +29,7 @@ Compact project status. Update this file after each meaningful change.
 - `mc_26_3/` JSON reports are source-of-truth inputs, not ESP32 runtime files.
 - TOML profile is enough as the initial selection/contract format.
 - Using Horizon (offline forked) compatibility target: no Mojang/MSA auth, no online-mode session/encryption; keep login minimal.
+- Generated firmware data stays minimal: numeric IDs/consts only; no debug name/metadata strings (except MOTD).
 
 ## Notes
 - Keep entries short. Move old detail into docs/commits when needed.

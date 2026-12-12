@@ -148,16 +148,11 @@ def gen_profile_rs(profile: dict) -> str:
     net = profile.get("network", {})
     world = profile.get("world", {})
     feats = profile.get("features", {})
-    name = rust_str(meta.get("name", "unknown"))
-    mc = rust_str(meta.get("mc_version", ""))
     proto = int(meta.get("protocol_version", 0))
     world_ver = int(meta.get("world_version", 0))
     max_players = int(net.get("max_players", 1))
     view_distance = int(net.get("view_distance", 2))
     motd = rust_str(net.get("motd", "oxidmine-esp"))
-    dim = rust_str(world.get("dimension", ""))
-    biome = rust_str(world.get("biome", ""))
-    generator = rust_str(world.get("generator", ""))
     spawn = world.get("spawn", {})
     sx = int(spawn.get("x", 0))
     sy = int(spawn.get("y", 80))
@@ -167,19 +162,14 @@ def gen_profile_rs(profile: dict) -> str:
         flags.append(f"pub const FEAT_{k.upper()}: bool = {'true' if bool(feats.get(k, False)) else 'false'};")
     flags_s = "\n".join(flags)
     return f"""// @generated — do not edit by hand. Generated from profiles/*.toml by tools/gen_profile.py
+// Minimal runtime constants only (no debug strings/metadata baked in).
 
-pub const PROFILE_NAME: &str = \"{name}\";
-pub const MC_VERSION: &str = \"{mc}\";
 pub const PROTOCOL_VERSION: i32 = {proto};
 pub const WORLD_VERSION: i32 = {world_ver};
 
 pub const MAX_PLAYERS: u8 = {max_players};
 pub const VIEW_DISTANCE: u8 = {view_distance};
 pub const MOTD: &str = \"{motd}\";
-
-pub const DIMENSION: &str = \"{dim}\";
-pub const BIOME: &str = \"{biome}\";
-pub const WORLD_GENERATOR: &str = \"{generator}\";
 
 pub const SPAWN_X: i32 = {sx};
 pub const SPAWN_Y: i32 = {sy};
@@ -192,14 +182,7 @@ pub const SPAWN_Z: i32 = {sz};
 def gen_blocks_rs(blocks: list[dict]) -> str:
     lines = [
         "// @generated — do not edit by hand. Generated from mc_26_3 reports by tools/gen_profile.py",
-        "",
-        "#[derive(Clone, Copy, Debug)]",
-        "pub struct BlockDef {",
-        "    pub name: &'static str,",
-        "    pub registry_id: u16,",
-        "    pub default_state_id: u16,",
-        "    pub state_count: u16,",
-        "}",
+        "// Minimal numeric IDs only.",
         "",
     ]
     for b in blocks:
@@ -208,38 +191,17 @@ def gen_blocks_rs(blocks: list[dict]) -> str:
         lines.append(f"pub const {base}_REGISTRY_ID: u16 = {b['registry_id']};")
         lines.append(f"pub const {base}_DEFAULT_STATE_ID: u16 = {b['default_state_id']};")
     lines.append("")
-    lines.append("pub const BLOCKS: &[BlockDef] = &[")
-    for b in blocks:
-        lines.append(
-            f"    BlockDef {{ name: \"{rust_str(b['name'])}\", registry_id: {b['registry_id']}, default_state_id: {b['default_state_id']}, state_count: {b['state_count']} }},"
-        )
-    lines.append("];")
-    lines.append("")
     return "\n".join(lines)
 
 
 def gen_packets_rs(packets: list[dict]) -> str:
     lines = [
         "// @generated — do not edit by hand. Generated from mc_26_3 reports by tools/gen_profile.py",
-        "",
-        "#[derive(Clone, Copy, Debug)]",
-        "pub struct PacketDef {",
-        "    pub name: &'static str,",
-        "    pub phase: &'static str,",
-        "    pub side: &'static str,",
-        "    pub id: i32,",
-        "}",
+        "// Minimal numeric IDs only.",
         "",
     ]
     for p in packets:
-        lines.append(f"pub const {p['const']}: i32 = {p['id']}; // {p['phase']} {p['side']}")
-    lines.append("")
-    lines.append("pub const PACKETS: &[PacketDef] = &[")
-    for p in packets:
-        lines.append(
-            f"    PacketDef {{ name: \"{rust_str(p['name'])}\", phase: \"{p['phase']}\", side: \"{p['side']}\", id: {p['id']} }},"
-        )
-    lines.append("];")
+        lines.append(f"pub const {p['const']}: i32 = {p['id']};")
     lines.append("")
     return "\n".join(lines)
 
@@ -283,12 +245,9 @@ def main() -> None:
     write_rs(out_dir / "blocks.rs", gen_blocks_rs(blocks))
     write_rs(out_dir / "packets.rs", gen_packets_rs(packets))
 
-    print(f"profile: {profile_path.relative_to(ROOT)}")
-    print(f"reports: {reports_dir.relative_to(ROOT)}")
+    print(f"profile: {profile_path.name}")
     print(f"out:     {out_dir.relative_to(ROOT)}")
     print(f"blocks:  {len(blocks)}")
-    for b in blocks:
-        print(f"  - {b['name']}: reg={b['registry_id']} default_state={b['default_state_id']} states={b['state_count']}")
     print(f"packets: {len(packets)}")
     print("ok")
 
