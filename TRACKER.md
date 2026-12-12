@@ -21,6 +21,7 @@ Compact project status. Update this file after each meaningful change.
 - [ ] Decide minimal 26.3 config/play registry payload strategy (blobs vs structured data)
 - [ ] Add generator size/count report (bytes) and deterministic output checks
 - [ ] Implement minimal firmware (Wi-Fi + TCP + protocol core) using generated data
+- [ ] Wire `src/proto.rs` into crate and add host-side tests for VarInt/packet framing
 
 ## Decisions
 - RAM is bottleneck; flash has 4MB total (shared) -> bake only selected compact profile data.
