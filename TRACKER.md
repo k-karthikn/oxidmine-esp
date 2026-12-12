@@ -19,6 +19,7 @@ Compact project state for agents/humans. Update this after meaningful changes.
 - [x] Generator narrowed by feature flags (status profile emits 5 packet IDs)
 - [x] Pure `no_std` status handler implemented (`src/status.rs`) with proto helpers (`src/proto.rs`)
 - [x] Host-side tests added and passing (`tests/host.rs`, x86_64 host target)
+- [x] Architecture diagram rule added to `AGENT.md`; main D2 diagram created (`docs/diagrams/architecture.*`)
 
 ## Next
 - [ ] Wire status handler into real ESP32 TCP loop (`esp-hal` + `embassy-net`) for milestone 1
@@ -33,6 +34,7 @@ Compact project state for agents/humans. Update this after meaningful changes.
 - Offline/Horizon-compatible target: no Mojang/MSA auth, no online-mode session/encryption; keep login minimal.
 - Generated firmware data stays minimal: numeric IDs/consts only; no debug name/metadata strings (except MOTD).
 - Milestone 1 locked to status ping only (offline), with fixed small buffers and max packet 1024 bytes.
+- Every new component/function/file change must be reflected in D2 architecture diagrams (data in/out/flow/big picture).
 
 ## Notes / Blockers
 - `src/main.rs` is still a scaffold; real ESP32 entrypoint/Wi-Fi/TCP not wired yet.
