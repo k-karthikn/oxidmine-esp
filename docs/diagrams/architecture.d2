@@ -1,109 +1,84 @@
-direction: right
+direction: down
 
-title: oxidmine-esp — architecture / data flow (MVP milestone 1: status ping) {
+title: "oxidmine-esp - simple code map (current)" {
   shape: text
   near: top-center
-  style.font-size: 20
+  style.font-size: 22
 }
 
-host_build: "Host-side build / codegen (no ESP32 runtime cost)" {
-  style.fill: "#f6f8fa"
-  reports: "mc_26_3/generated/reports/*.json\n(gitignored, source of truth)" {
-    shape: page
-    style.fill: "#fff"
-  }
-  profile: "profiles/overworld_mvp.toml\n(selected scope/features)" {
-    shape: page
-    style.fill: "#fff"
-  }
-  gen: "tools/gen_profile.py\n(validate + resolve IDs)" {
-    shape: rectangle
-    style.fill: "#e8f2ff"
-  }
-  generated: "src/generated/*.rs\n(minimal const IDs only)" {
-    shape: package
-    style.fill: "#eef9f0"
-    profile_rs: "profile.rs\nPROTOCOL_VERSION=777\nMOTD, view distance..."
-    packets_rs: "packets.rs\nHANDSHAKE/STATUS packet IDs"
-    blocks_rs: "blocks.rs\nblock registry/default state IDs"
-  }
-
-  reports -> gen: "packets/registries/blocks JSON"
-  profile -> gen: "MVP selection + features"
-  gen -> generated: "emit Rust consts"
+tests: "tests/host.rs\n(host test)\n- makes fake packets\n- calls StatusServer::handle(...)\n- checks output bytes" {
+  style.fill: "#eef6ff"
 }
 
-firmware: "Firmware crate (no_std, zero-alloc hot path)" {
-  style.fill: "#fffaf0"
-
-  proto: "src/proto.rs\ncodec helpers" {
-    shape: rectangle
-    style.fill: "#fff3cd"
-    in: "IN: byte slices (&[u8])"
-    out: "OUT: Option<(value, len)> / Option<usize>"
-    f1: "read_varint / write_varint (5-byte max)"
-    f2: "read_packet -> (id, payload, total_used)"
-    f3: "build_packet(id,payload,out) -> framed bytes"
-    f4: "read_mc_string / write_mc_string"
-  }
-
-  status: "src/status.rs\nStatusServer state machine" {
-    shape: rectangle
-    style.fill: "#e8fff4"
-    state: "State: Handshake -> Status -> Done"
-    in: "IN: input packet bytes + output buffer"
-    out: "OUT: Action::{None, Send{len}, Close}"
-    flow: "intention(next_state=1)\n-> status_request => status_response JSON\n-> ping_request => pong_response(echo 8 bytes) -> Done"
-  }
-
-  lib: "src/lib.rs\npub mod generated/proto/status" {
-    shape: rectangle
-    style.fill: "#f0f0f0"
-  }
-  main: "src/main.rs\nESP32 entrypoint scaffold\n(xtensa no_std/no_main)" {
-    shape: rectangle
-    style.fill: "#f0f0f0"
-  }
-
-  lib -> proto
-  lib -> status
-  lib -> generated_ref: "uses generated consts"
-  generated_ref: "generated::packets/profile" {
-    shape: rectangle
-    style.fill: "#eef9f0"
-  }
-  status -> proto: "read_packet/build_packet\nread_varint/write_mc_string"
-  status -> generated_ref: "packet IDs, MOTD, protocol"
-  main -> lib: "uses crate (ESP32 target)"
+main: "src/main.rs\n(ESP32 entry scaffold)\n- uses oxidmine_esp crate" {
+  style.fill: "#f7f7f7"
 }
 
-runtime: "Planned ESP32 runtime (milestone 1 wiring next)" {
-  style.fill: "#f3f5ff"
-  net: "embassy-net TCP socket\n(port 25565, 1 conn, fixed buffers)" {
-    shape: rectangle
-  }
-  buf: "Static buffers\nRX/TX [u8; 1024]" {
-    shape: cylinder
-  }
-  net -> buf: "read TCP bytes"
-  buf -> firmware.status: "input &[u8]"
-  firmware.status -> buf: "write response bytes (Action::Send)"
-  buf -> net: "send TCP bytes / close"
+lib: "src/lib.rs\n(module list)\npub mod generated;\npub mod proto;\npub mod status;" {
+  style.fill: "#f7f7f7"
 }
 
-tests: "Host tests (x86_64, no ESP32)" {
-  style.fill: "#f6f8fa"
-  t: "tests/host.rs\nvarint roundtrip\npacket roundtrip\nhandshake->status->pong flow" {
-    shape: rectangle
-  }
-  t -> firmware.proto: "calls"
-  t -> firmware.status: "drives state machine"
-  t -> host_build.generated: "uses generated consts"
+status: "src/status.rs\n(status ping logic)\nStatusServer\n- handle(input bytes, out buf)\n- handle_handshake()\n- handle_status()\n- build_status_response()" {
+  style.fill: "#eaffea"
 }
 
-legend: "Data-flow notes" {
-  shape: text
-  near: bottom-center
-  style.font-size: 14
-  label: "Data in: TCP bytes / packet payload slices. Data out: framed packet bytes in caller-provided buffer. No heap; generated IDs are flash .rodata consts."
+proto: "src/proto.rs\n(packet helpers)\n- read_varint / write_varint\n- read_packet(bytes) -> id,payload\n- build_packet(id,payload,out)\n- read_mc_string / write_mc_string" {
+  style.fill: "#fff7dd"
 }
+
+generated: "src/generated/\n(generated const data)\n- packets.rs: packet IDs\n- profile.rs: PROTOCOL_VERSION, MOTD\n- blocks.rs: block IDs\n- mod.rs: exports modules" {
+  style.fill: "#f1f1ff"
+}
+
+gen: "tools/gen_profile.py\n(generator script)\nreads profile + mc_26_3 reports\nwrites src/generated/*.rs" {
+  style.fill: "#f7f7f7"
+}
+
+profile: "profiles/overworld_mvp.toml\n(selected settings)" {
+  style.fill: "#f7f7f7"
+}
+
+reports: "mc_26_3/generated/reports/*.json\n(MC source data, local)" {
+  style.fill: "#f7f7f7"
+}
+
+flow: "Status ping data flow (simple)" {
+  style.fill: "#ffffff"
+
+  in_bytes: "IN: TCP bytes\n(packet from client)" {
+    shape: oval
+  }
+  step1: "proto::read_packet()\nget packet id + payload" {
+    shape: rectangle
+  }
+  step2: "status::StatusServer::handle()\ncheck state + packet id" {
+    shape: rectangle
+  }
+  step3: "proto::build_packet()\nwrite response bytes" {
+    shape: rectangle
+  }
+  out_bytes: "OUT: bytes in out buffer\n(send back to client)\nAction::Send / Close" {
+    shape: oval
+  }
+
+  in_bytes -> step1
+  step1 -> step2
+  step2 -> step3: "status response / pong"
+  step3 -> out_bytes
+}
+
+main -> lib: "uses crate"
+lib -> status: "exports module"
+lib -> proto: "exports module"
+lib -> generated: "exports module"
+
+tests -> status: "imports and calls"
+tests -> proto: "imports and calls"
+tests -> generated: "reads consts"
+
+status -> proto: "use crate::proto::*"
+status -> generated: "use crate::generated::{packets, profile}"
+
+profile -> gen: "input"
+reports -> gen: "input"
+gen -> generated: "generates files"

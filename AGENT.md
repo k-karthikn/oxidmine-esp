@@ -59,11 +59,11 @@ Notes:
 
 ## Architecture diagrams (required)
 
-- **Every time a component/module/function/file is added or changed in a way that affects behavior or structure, update the diagrams.**
+- **Every time a component/module/function/file is added or changed in a way that affects behavior or structure, update the diagram.**
 - Use **D2** (`docs/diagrams/*.d2`) and render SVG (`d2 --layout=elk <name>.d2 <name>.svg`).
-- Main big-picture diagram: `docs/diagrams/architecture.d2` (+ `.svg`). Keep it current.
-- Each diagram must show the **big picture**: components, connections, flow direction, data in, data out, and data movement. When adding a new component/function/file, show where it fits and what it receives/returns/passes on.
-- Add a focused diagram when a flow is complex, but do not leave the main architecture diagram stale.
+- Main diagram: `docs/diagrams/architecture.d2` (+ `.svg`). Keep it current.
+- Keep it **simple and beginner-friendly** (current code only; no planned/decisions/noise).
+- Show: current files/modules, key functions, who imports/calls who, and simple data flow (data in -> where processed -> data out).
 
 ## Tracker & commits (required)
 
