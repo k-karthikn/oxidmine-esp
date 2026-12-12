@@ -17,6 +17,9 @@ Compact project status. Update this file after each meaningful change.
 - [x] Generator created (`tools/gen_profile.py`) and generated minimal `src/generated/{mod,profile,blocks,packets}.rs` (numeric IDs/consts only)
 
 ## Next
+- [ ] Implement `src/status.rs` (pure no_std status/ping handler using proto+generated)
+- [ ] Add host-side tests for VarInt/packet framing and status ping flow
+- [ ] Wire modules into build (`mod proto/status/generated`) with host-test path
 - [ ] Expand generator: resolve more profile fields (biome/dimension/entities/feature-driven packet set)
 - [ ] Decide minimal 26.3 config/play registry payload strategy (blobs vs structured data)
 - [ ] Add generator size/count report (bytes) and deterministic output checks
@@ -31,6 +34,7 @@ Compact project status. Update this file after each meaningful change.
 - TOML profile is enough as the initial selection/contract format.
 - Using Horizon (offline forked) compatibility target: no Mojang/MSA auth, no online-mode session/encryption; keep login minimal.
 - Generated firmware data stays minimal: numeric IDs/consts only; no debug name/metadata strings (except MOTD).
+- Milestone 1 locked to status ping only (offline).
 
 ## Notes
 - Keep entries short. Move old detail into docs/commits when needed.

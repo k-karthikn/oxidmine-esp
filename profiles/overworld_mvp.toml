@@ -1,5 +1,5 @@
 # MVP profile for oxidmine-esp (host-side generator input).
-# Selects the smallest playable target; generator resolves minimal IDs/registries.
+# Milestone 1 locked: offline status ping only.
 
 [meta]
 name = "overworld_mvp"
@@ -20,14 +20,14 @@ spawn = { x = 0, y = 80, z = 0 }
 
 [features]
 status = true
-login = true
-keep_alive = true
-chunks = true
-movement = true
+login = false
+keep_alive = false
+chunks = false
+movement = false
 mobs = false
 
 [content]
-# Starter allowlist; Python generator will derive required IDs/block states/registries.
+# Starter allowlist; generator derives required IDs/block states.
 blocks = [
   "minecraft:air",
   "minecraft:bedrock",

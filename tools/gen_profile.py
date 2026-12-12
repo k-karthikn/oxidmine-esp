@@ -83,31 +83,28 @@ def resolve_blocks(profile: dict, reports_dir: Path) -> list[dict]:
     return resolved
 
 
-# MVP packet selection (expand as implementation grows).
+# Packet allowlists per milestone. Keep narrow: only what runtime handles.
 # Format: (const_suffix, phase, side, packet_name)
-PACKETS = [
-    # handshake
+PACKETS_STATUS = [
     ("HANDSHAKE_SB_INTENTION", "handshake", "serverbound", "minecraft:intention"),
-    # status
     ("STATUS_SB_STATUS_REQUEST", "status", "serverbound", "minecraft:status_request"),
     ("STATUS_SB_PING_REQUEST", "status", "serverbound", "minecraft:ping_request"),
     ("STATUS_CB_STATUS_RESPONSE", "status", "clientbound", "minecraft:status_response"),
     ("STATUS_CB_PONG_RESPONSE", "status", "clientbound", "minecraft:pong_response"),
-    # login
+]
+
+PACKETS_LOGIN_PLAY = [
+    *PACKETS_STATUS,
     ("LOGIN_SB_HELLO", "login", "serverbound", "minecraft:hello"),
     ("LOGIN_SB_LOGIN_ACKNOWLEDGED", "login", "serverbound", "minecraft:login_acknowledged"),
-    ("LOGIN_CB_HELLO", "login", "clientbound", "minecraft:hello"),
     ("LOGIN_CB_LOGIN_FINISHED", "login", "clientbound", "minecraft:login_finished"),
     ("LOGIN_CB_LOGIN_DISCONNECT", "login", "clientbound", "minecraft:login_disconnect"),
-    ("LOGIN_CB_LOGIN_COMPRESSION", "login", "clientbound", "minecraft:login_compression"),
-    # configuration (26.3 flow)
     ("CONFIG_SB_CLIENT_INFORMATION", "configuration", "serverbound", "minecraft:client_information"),
     ("CONFIG_SB_FINISH_CONFIGURATION", "configuration", "serverbound", "minecraft:finish_configuration"),
     ("CONFIG_CB_FINISH_CONFIGURATION", "configuration", "clientbound", "minecraft:finish_configuration"),
     ("CONFIG_CB_REGISTRY_DATA", "configuration", "clientbound", "minecraft:registry_data"),
-    ("CONFIG_CB_KNOWN_PACKS", "configuration", "clientbound", "minecraft:select_known_packs"),
-    ("CONFIG_SB_KNOWN_PACKS", "configuration", "serverbound", "minecraft:select_known_packs"),
-    # play (minimal)
+    ("CONFIG_CB_SELECT_KNOWN_PACKS", "configuration", "clientbound", "minecraft:select_known_packs"),
+    ("CONFIG_SB_SELECT_KNOWN_PACKS", "configuration", "serverbound", "minecraft:select_known_packs"),
     ("PLAY_SB_KEEP_ALIVE", "play", "serverbound", "minecraft:keep_alive"),
     ("PLAY_SB_MOVE_PLAYER_POS", "play", "serverbound", "minecraft:move_player_pos"),
     ("PLAY_SB_MOVE_PLAYER_POS_ROT", "play", "serverbound", "minecraft:move_player_pos_rot"),
@@ -122,10 +119,17 @@ PACKETS = [
 ]
 
 
-def resolve_packets(reports_dir: Path) -> list[dict]:
+def selected_packets(profile: dict) -> list[tuple[str, str, str, str]]:
+    feats = profile.get("features", {})
+    if feats.get("login") or feats.get("chunks") or feats.get("movement") or feats.get("keep_alive"):
+        return PACKETS_LOGIN_PLAY
+    return PACKETS_STATUS
+
+
+def resolve_packets(profile: dict, reports_dir: Path) -> list[dict]:
     packets = load_json(reports_dir / "packets.json")
     out = []
-    for suffix, phase, side, name in PACKETS:
+    for suffix, phase, side, name in selected_packets(profile):
         phase_obj = packets.get(phase)
         if phase_obj is None:
             raise SystemExit(f"packet phase missing: {phase}")
@@ -236,7 +240,7 @@ def main() -> None:
             raise SystemExit(f"missing report: {reports_dir / req}")
 
     blocks = resolve_blocks(profile, reports_dir)
-    packets = resolve_packets(reports_dir)
+    packets = resolve_packets(profile, reports_dir)
 
     out_dir = (ROOT / args.out).resolve()
     ensure_dir(out_dir)

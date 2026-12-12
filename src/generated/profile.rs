@@ -13,8 +13,8 @@ pub const SPAWN_Y: i32 = 80;
 pub const SPAWN_Z: i32 = 0;
 
 pub const FEAT_STATUS: bool = true;
-pub const FEAT_LOGIN: bool = true;
-pub const FEAT_KEEP_ALIVE: bool = true;
-pub const FEAT_CHUNKS: bool = true;
-pub const FEAT_MOVEMENT: bool = true;
+pub const FEAT_LOGIN: bool = false;
+pub const FEAT_KEEP_ALIVE: bool = false;
+pub const FEAT_CHUNKS: bool = false;
+pub const FEAT_MOVEMENT: bool = false;
 pub const FEAT_MOBS: bool = false;
